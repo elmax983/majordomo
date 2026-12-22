@@ -47,11 +47,17 @@ for ($i = 0; $i < $total; $i++) {
             $_SESSION['lang'] = $normalized;
         }
     }
-    if ($settings[$i]['NAME'] == 'THEME' && !defined('SETTINGS_THEME')
+    if ($settings[$i]['NAME'] == 'THEME'
         && preg_match('/^(bs\d+-)?(light|dark)(-[a-z0-9_]+)?$/', (string)$settings[$i]['VALUE'], $mj_m) && $settings[$i]['VALUE'] !== $mj_m[2]) {
         // home pages theme variant: code that compares SETTINGS_THEME with light/dark keeps working
-        Define('SETTINGS_THEME_VARIANT', $settings[$i]['VALUE']);
+        // ?theme= picks a theme for one request and must not fall back to the saved variant
+        if (!defined('SETTINGS_THEME_VARIANT') && !isset($_GET['theme'])) {
+            Define('SETTINGS_THEME_VARIANT', $settings[$i]['VALUE']);
+        }
         $settings[$i]['VALUE'] = $mj_m[2];
+        if (!defined('SETTINGS_THEME')) {
+            Define('SETTINGS_THEME', $settings[$i]['VALUE']);
+        }
     }
     if (!defined('SETTINGS_' . $settings[$i]['NAME'])) {
         Define('SETTINGS_' . $settings[$i]['NAME'], $settings[$i]['VALUE']);
